@@ -24,7 +24,7 @@ RUN dotnet publish src/BabelHub.Inventario/BabelHub.Inventario.Api/BabelHub.Inve
 RUN ! grep -rl --include=*.dll SembradorDeSesiones /app
 
 # La imagen final es de la arquitectura de destino. Corre sin privilegios (el usuario «app» de la imagen base).
-FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:bfd912c83295ce66d4b706ebb8541b9f14259b0e76fbb88b2751f58ce2399d2e AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0@sha256:5cc5fe85eb117efd296c76547c44d24ff2aea1e90000a881f0a1c15748efda60 AS final
 WORKDIR /app
 COPY --from=publicar /app .
 
