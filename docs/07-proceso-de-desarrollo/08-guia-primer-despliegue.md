@@ -1558,7 +1558,7 @@ Lo observado en la prueba con la sandbox (2026-12-04): el aviso trae `ts` en seg
 
 ### 15.10 Actualizar a `v0.1.8` (desde `v0.1.7` en `Production`)
 
-> **Estado de esta sección.** Revisada el 2026-12-16 contra `main` (`4bbdeae6`), **sin etiqueta `v0.1.8` todavía**. El asistente está **integrado y verificado** (spec en `Done`); los textos legales, aprobados y en `main`, con la **revisión legal pendiente** antes de publicarlos.
+> **Estado de esta sección.** `v0.1.8` está **publicada** (lanzamiento correcto en BabelTemp el 2026-12-16; etiqueta sobre `4bbdeae6`, también en el repositorio original). Falta que la persona decida cuándo desplegar. El asistente está integrado; los textos legales, aprobados, con la **revisión legal pendiente** antes de publicarlos.
 
 > **⛔ Urgente: `v0.1.7`, lo que hoy está desplegado, tiene un defecto grave.** La reserva no reenvía al Inventario la dirección del cliente, así que **toda la tienda comparte el tope de 10 reservas por hora** y, al agotarse, todos ven «Demasiados intentos» al pasar al pago. Corregido en `main` (`c360f0c7`); llega con `v0.1.8`. Si vas a mostrar la tienda antes de actualizar, ten en cuenta ese tope.
 
@@ -1603,10 +1603,20 @@ Las imágenes de `v0.1.8` las publica el repositorio público **`PescadoRenegado
 2. **Comprueba la procedencia** (§5.4) contra el repositorio nuevo, para las tres imágenes; debe decir `Verification succeeded`:
 
    ```bash
-   gh attestation verify oci://ghcr.io/pescadorenegado/babelhub-ecommerce@sha256:<64> --repo PescadoRenegado/BabelTemp --source-ref refs/tags/v0.1.8
+   gh attestation verify oci://ghcr.io/pescadorenegado/babelhub-ecommerce@sha256:89780c0d5a9cc778bced871825bd1aa37589dbcabb9b7c8c926deb33e7241eae --repo PescadoRenegado/BabelTemp --source-ref refs/tags/v0.1.8
+   gh attestation verify oci://ghcr.io/pescadorenegado/babelhub-inventario@sha256:32e3c64a88917a8e59655dc3d6cd2959c4b284332fd1d2c82bb7be484e9d7222 --repo PescadoRenegado/BabelTemp --source-ref refs/tags/v0.1.8
+   gh attestation verify oci://ghcr.io/pescadorenegado/babelhub-postgres@sha256:e67510932ad55e6f82635425fbd5619592a77c8b74af1e86da8616d1634a01f5 --repo PescadoRenegado/BabelTemp --source-ref refs/tags/v0.1.8
    ```
 
    Si los paquetes son privados, tu equipo también necesita haber iniciado sesión en `ghcr.io`. Si falla, **no despliegues** esa imagen.
+
+**Digests de `v0.1.8`** (no son secretos; cópialos tal cual):
+
+```
+IMAGEN_ECOMMERCE=ghcr.io/pescadorenegado/babelhub-ecommerce@sha256:89780c0d5a9cc778bced871825bd1aa37589dbcabb9b7c8c926deb33e7241eae
+IMAGEN_INVENTARIO=ghcr.io/pescadorenegado/babelhub-inventario@sha256:32e3c64a88917a8e59655dc3d6cd2959c4b284332fd1d2c82bb7be484e9d7222
+IMAGEN_POSTGRES=ghcr.io/pescadorenegado/babelhub-postgres@sha256:e67510932ad55e6f82635425fbd5619592a77c8b74af1e86da8616d1634a01f5
+```
 
 #### Por qué tres fases
 
@@ -1614,7 +1624,7 @@ Cada fase se puede detener sin romper la anterior. **Fase 1:** desplegar `v0.1.8
 
 #### Fase 1: desplegar `v0.1.8`
 
-**Antes de empezar:** etiqueta `v0.1.8` creada (la crea la persona responsable) y sus tres digests (de BabelTemp); `CHANGELOG` de la etiqueta leído; y los textos legales nuevos dentro de la etiqueta. **Pendiente antes de publicar:** la **revisión legal** y las decisiones abiertas de `progress/hallazgos.md` (filas del 2026-12-16 de `asistente-compra-ia`). Si decides publicar sin ella, es un riesgo que asumes tú; anótalo en la bitácora. Sin los textos publicados **no** hagas las fases 2 ni 3. Publicar los textos **no** activa el asistente ni los avisos: cada uno tiene su compuerta.
+**Antes de empezar:** los paquetes accesibles desde las VMs (arriba); `CHANGELOG` de la etiqueta leído; y los textos legales nuevos dentro de la etiqueta. **Pendiente antes de publicar:** la **revisión legal** y las decisiones abiertas de `progress/hallazgos.md` (filas del 2026-12-16 de `asistente-compra-ia`). Si decides publicar sin ella, es un riesgo que asumes tú; anótalo en la bitácora. Sin los textos publicados **no** hagas las fases 2 ni 3. Publicar los textos **no** activa el asistente ni los avisos: cada uno tiene su compuerta.
 
 **1. [Cada VM]** Mira `hostname`, comprueba que no haya cambios a mano y trae la etiqueta:
 
@@ -1624,7 +1634,7 @@ sudo git fetch --tags && sudo git checkout v0.1.8 && sudo git log -1 --format='%
 sudo git merge-base --is-ancestor c360f0c7 HEAD && echo "incluye el arreglo de reservas"
 ```
 
-El commit debe ser el **mismo** que publicó BabelTemp, y la segunda orden debe imprimir `incluye el arreglo de reservas`.
+Debe mostrar `4bbdeae6`, el **mismo** commit que publicó BabelTemp, y la segunda orden debe imprimir `incluye el arreglo de reservas`.
 
 **2. [VM-INVENTARIO] Respaldo bajo demanda** (debe decir `respaldos: subido …` dos veces):
 
@@ -1640,7 +1650,21 @@ sudo docker exec babelhub-inventario-postgres-1 psql -U postgres -d ecommerce -A
 
 **4. Detener la tienda y la gestión** (§15.8, etapa A, paso 4).
 
-**5. [VM-INVENTARIO]** `scripts/desplegar.sh inventario` con los **tres** digests de `v0.1.8` (comando de §11).
+**5. [VM-INVENTARIO] Desplegar** (mira antes que `hostname` diga `vnic-inventario`):
+
+```bash
+cd /opt/babelhub
+sudo env \
+  BABELHUB_SECRETOS=/etc/babelhub/secretos \
+  IP_PRIVADA=10.0.0.20 \
+  IP_VENTAS=10.0.0.10 \
+  IMAGEN_POSTGRES=ghcr.io/pescadorenegado/babelhub-postgres@sha256:e67510932ad55e6f82635425fbd5619592a77c8b74af1e86da8616d1634a01f5 \
+  IMAGEN_INVENTARIO=ghcr.io/pescadorenegado/babelhub-inventario@sha256:32e3c64a88917a8e59655dc3d6cd2959c4b284332fd1d2c82bb7be484e9d7222 \
+  IMAGEN_ECOMMERCE=ghcr.io/pescadorenegado/babelhub-ecommerce@sha256:89780c0d5a9cc778bced871825bd1aa37589dbcabb9b7c8c926deb33e7241eae \
+  scripts/desplegar.sh inventario
+```
+
+Debe terminar con `VM inventario desplegada y sana.`
 
 **6. [VM-INVENTARIO] Publicar los textos nuevos, antes de levantar la tienda** (con la revisión legal resuelta o el riesgo asumido y anotado). Primero, ningún texto del repositorio puede llevar una marca de borrador; debe imprimir `0` en los tres archivos (solo lee):
 
@@ -1650,7 +1674,19 @@ cd /opt/babelhub && grep -c -E '\[(DECISIÓN DE LA PERSONA|REVISIÓN LEGAL)' src
 
 Después publica con la orden de §15.9, etapa A, paso 6b, que lee las tres versiones del archivo de la etiqueta. Debe decir `UPDATE 1` y mostrar `terminos` `2026-12-16-d8526627`, `privacidad` `2026-12-16-3c72e111` y `reembolso` `2026-12-16-07e34888`. Son las versiones de `versiones-de-referencia-de-textos.json` en `main`; si un texto cambia antes de etiquetar (por ejemplo por la revisión legal), valen las del archivo de la etiqueta. Si muestra las versiones `2026-12-04-…`, la etiqueta no trae los textos nuevos: **no sigas con las fases 2 y 3**. Anota quién y cuándo en la bitácora de despliegue.
 
-**7. [VM-VENTAS]** `scripts/desplegar.sh ventas --sin evolution-api` (comando de §13.1) con el digest del E-commerce. **Se mantiene `--sin evolution-api` en esta fase.** Después comprueba que la tienda sigue en su entorno:
+**7. [VM-VENTAS] Desplegar la tienda** (`hostname` = `vnic-ventas`). **Se mantiene `--sin evolution-api` en esta fase:**
+
+```bash
+cd /opt/babelhub
+sudo env \
+  BABELHUB_SECRETOS=/etc/babelhub/secretos \
+  IP_PRIVADA=10.0.0.10 \
+  IP_INVENTARIO=10.0.0.20 \
+  IMAGEN_ECOMMERCE=ghcr.io/pescadorenegado/babelhub-ecommerce@sha256:89780c0d5a9cc778bced871825bd1aa37589dbcabb9b7c8c926deb33e7241eae \
+  scripts/desplegar.sh ventas --sin evolution-api
+```
+
+Debe terminar con `VM ventas desplegada y sana.` Después comprueba que la tienda sigue en su entorno:
 
 ```bash
 sudo docker exec babelhub-ventas-ecommerce-1 printenv ASPNETCORE_ENVIRONMENT BABELHUB__Pagos__Pasarela BABELHUB__Pagos__Ambiente
