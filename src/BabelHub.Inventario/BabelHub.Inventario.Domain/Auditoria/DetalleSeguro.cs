@@ -100,6 +100,12 @@ public sealed partial class DetalleSeguro
     /// </summary>
     public const int LargoMaximoAnalizable = 4 * MaximoDeCaracteres;
 
+    /// <summary>
+    /// El plazo de cada patrón, que se mide en tiempo de reloj y por tanto incluye las pausas del equipo. Solo debe cortar un análisis desbocado (el valor ya está acotado y el peor patrón tarda milisegundos): con 250 ms, un texto
+    /// corriente salía «[redactado]» en un equipo cargado y ese dato se perdía de la auditoría.
+    /// </summary>
+    private const int PlazoDeAnalisisEnMs = 2000;
+
     private const string Puntos = "…";
     private static readonly JavaScriptEncoder Codificador = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
 
@@ -460,21 +466,21 @@ public sealed partial class DetalleSeguro
     }
 
     /// <summary>Un GUID 8-4-4-4-12 suelto (no pegado a otras letras o dígitos) con al menos una letra: uno solo de dígitos se sigue examinando.</summary>
-    [GeneratedRegex(@"(?<![0-9A-Za-z])(?=[0-9-]{0,35}[A-Fa-f])[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}(?![0-9A-Za-z])", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
+    [GeneratedRegex(@"(?<![0-9A-Za-z])(?=[0-9-]{0,35}[A-Fa-f])[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}(?![0-9A-Za-z])", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: PlazoDeAnalisisEnMs)]
     private static partial Regex GuidConLetras();
 
-    [GeneratedRegex(@"[0-9A-Fa-f:.]{3,45}", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
+    [GeneratedRegex(@"[0-9A-Fa-f:.]{3,45}", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: PlazoDeAnalisisEnMs)]
     private static partial Regex CandidatoDeDireccion();
 
     [GeneratedRegex(
         @"\b(?:Bearer|Basic)\s+\S+|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*|AGE-SECRET-KEY-|(?<![0-9a-f])[0-9a-f]{32,}(?![0-9a-f])|(?<![A-Za-z0-9_+/=-])(?=[A-Za-z0-9_+/=-]*\d)(?=[A-Za-z0-9_+/=-]*[A-Za-z])[A-Za-z0-9_+/=-]{40,}|\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]+",
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase,
-        matchTimeoutMilliseconds: 250)]
+        matchTimeoutMilliseconds: PlazoDeAnalisisEnMs)]
     private static partial Regex Token();
 
-    [GeneratedRegex(@"[a-z][a-z0-9+.\-]*://|\bwww\.|\b(?:javascript|data|mailto|file|vbscript):|[?&](?:firma|signature|sig|token|key|expira|expires)=", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 250)]
+    [GeneratedRegex(@"[a-z][a-z0-9+.\-]*://|\bwww\.|\b(?:javascript|data|mailto|file|vbscript):|[?&](?:firma|signature|sig|token|key|expira|expires)=", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, matchTimeoutMilliseconds: PlazoDeAnalisisEnMs)]
     private static partial Regex Enlace();
 
-    [GeneratedRegex(@"(?<![^@\s])[^@\s]+@[^@\s]+\.[^@\s]+", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
+    [GeneratedRegex(@"(?<![^@\s])[^@\s]+@[^@\s]+\.[^@\s]+", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: PlazoDeAnalisisEnMs)]
     private static partial Regex Correo();
 }

@@ -312,6 +312,24 @@ public sealed class DetalleSeguroTests
         Assert.False(detalle.EsPersonal("correo"));
     }
 
+    /// <summary>
+    /// El plazo de cada patrón se mide en tiempo de reloj y, al pasarse, el valor se redacta: con 250 ms bastaba una pausa del equipo para que un texto corriente saliera «[redactado]» (y sin truncar). Solo debe cortar un análisis
+    /// desbocado: finito y holgado. El tamaño ya está acotado (<see cref="DetalleSeguro.LargoMaximoAnalizable"/>).
+    /// </summary>
+    [Fact]
+    [Trait("Criterio", "AC-AUD-05")]
+    public void CadaPatronDeRedaccion_TieneUnPlazoFinitoQueUnaPausaDelEquipoNoAgota()
+    {
+        var patrones = typeof(DetalleSeguro)
+            .GetMethods(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+            .Where(m => m.ReturnType == typeof(System.Text.RegularExpressions.Regex) && m.GetParameters().Length == 0)
+            .Select(m => (m.Name, Regex: (System.Text.RegularExpressions.Regex)m.Invoke(null, null)!))
+            .ToList();
+
+        Assert.True(patrones.Count >= 5, $"Solo se hallaron {patrones.Count} patrones.");
+        Assert.All(patrones, p => Assert.InRange(p.Regex.MatchTimeout, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(10)));
+    }
+
     // ---------- Truncado ----------
 
     [Fact]
