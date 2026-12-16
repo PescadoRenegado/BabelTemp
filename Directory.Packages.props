@@ -27,6 +27,6 @@
     <PackageVersion Include="ZXing.Net" Version="0.16.11" />
     <!-- SDK oficial de Claude para el asistente de compra (asistente-compra-ia D07): solo en Infrastructure/Asistente. Licencia Apache-2.0, publicada el 2026-11-30 (13.17.0, la del plan,
          tenía 13 días el 2026-12-16 y PLA-26 pide 14; ver specs/asistente-compra-ia/decisiones-de-implementacion.md, T12). Dependencias: Microsoft.Extensions.AI.Abstractions, System.Net.ServerSentEvents y System.Text.Json (PLA-26, CTL-34). -->
-    <PackageVersion Include="Anthropic" Version="13.15.0" />
+    <PackageVersion Include="Anthropic" Version="13.22.0" />
   </ItemGroup>
 </Project>
